@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator</title>
+  <style>
+    :root{
+      --bg:#0b0b0b;
+      --panel:#141414;
+      --border:#2a2a2a;
+      --text:#f1f1f1;
+      --muted:#a9a9a9;
+      --accent:#6ee7ff;
+      --accent-2:#b794f4;
+      --danger:#ff7676;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: radial-gradient(900px 450px at 50% 0%, #1c1c1c 0%, #0b0b0b 70%);
+      color:var(--text);
+      font-family: Inter, system-ui, Arial, Helvetica, sans-serif;
+    }
+    .container{
+      width:92%;
+      max-width:380px;
+      padding:18px;
+      border:1px solid var(--border);
+      border-radius:16px;
+      background:linear-gradient(180deg, #151515 0%, #101010 100%);
+      box-shadow: 0 18px 40px rgba(0,0,0,.45);
+    }
+    .header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:12px;
+    }
+    .title{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.4px;
+      color:var(--muted);
+    }
+    .screen{
+      height:72px;
+      display:flex;
+      align-items:flex-end;
+      justify-content:flex-end;
+      padding:12px 14px;
+      border-radius:14px;
+      background:#0f0f0f;
+      border:1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size:28px;
+      line-height:1;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.02), inset 0 -8px 20px rgba(0,0,0,.35);
+      overflow:auto;
+      scrollbar-width:none;
+    }
+    .screen::-webkit-scrollbar{display:none}
+    .screen.pulse{animation:pulse .18s ease}
+    @keyframes pulse{
+      0%{transform:scale(1); filter:brightness(1)}
+      50%{transform:scale(1.01); filter:brightness(1.05)}
+      100%{transform:scale(1); filter:brightness(1)}
+    }
+    .keys{
+      margin-top:14px;
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:10px;
+    }
+    .btn{
+      height:56px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:#171717;
+      color:var(--text);
+      font-size:18px;
+      cursor:pointer;
+      transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease, background-color .12s ease, color .12s ease;
+      box-shadow: 0 6px 0 rgba(255,255,255,.04);
+    }
+    .btn:hover{
+      transform: translateY(-2px);
+      border-color: #2f2f2f;
+      box-shadow: 0 10px 16px rgba(110,231,255,.12);
+    }
+    .btn:active{
+      transform: translateY(0);
+      box-shadow:none;
+    }
+    .btn.operator{
+      background:#1b1b1b;
+      color:#cdefff;
+      border-color:#25333a;
+    }
+    .btn.operator:hover{
+      border-color: #3b4e57;
+      box-shadow: 0 10px 16px rgba(59,78,87,.22);
+    }
+    .btn.equals{
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+      color:#111;
+      font-weight:600;
+      border:none;
+      box-shadow: 0 10px 18px rgba(110,231,255,.35);
+    }
+    .btn.equals:hover{
+      transform: translateY(-2px) scale(1.01);
+    }
+    .btn.clear{
+      background:#1a1414;
+      color:#ffdede;
+      border-color:#3a2424;
+    }
+    .btn.clear:hover{
+      border-color:#553535;
+      box-shadow: 0 10px 18px rgba(255,118,118,.18);
+    }
+    .footer{
+      margin-top:10px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .kbd{
+      display:inline-block;
+      border:1px solid var(--border);
+      border-bottom-width:2px;
+      padding:2px 6px;
+      border-radius:6px;
+      background:#121212;
+      color:#eaeaea;
+      font-size:12px;
+    }
+    .hidden{display:none}
+    .screen.error{animation:shake .2s ease 2}
+    @keyframes shake{
+      0%{transform:translateX(0)}
+      25%{transform:translateX(-2px)}
+      50%{transform:translateX(2px)}
+      75%{transform:translateX(-2px)}
+      100%{transform:translateX(0)}
+    }
+    .btn:focus{outline:2px solid #6ee7ff33; outline-offset:2px}
+  </style>
+</head>
+<body>
+  <div class="container" role="application" aria-label="Calculator">
+    <div class="header">
+      <h1 class="title">Calculator</h1>
+      <div class="kbd">Enter =</div>
+    </div>
+    <div class="screen js-calculation" aria-live="polite"></div>
+    <div class="keys" role="group" aria-label="Calculator keys">
+      <button class="btn" onclick="updateCalculation('7')">7</button>
+      <button class="btn" onclick="updateCalculation('8')">8</button>
+      <button class="btn" onclick="updateCalculation('9')">9</button>
+      <button class="btn operator" onclick="updateCalculation('/')">÷</button>
+
+      <button class="btn" onclick="updateCalculation('4')">4</button>
+      <button class="btn" onclick="updateCalculation('5')">5</button>
+      <button class="btn" onclick="updateCalculation('6')">6</button>
+      <button class="btn operator" onclick="updateCalculation('*')">×</button>
+
+      <button class="btn" onclick="updateCalculation('1')">1</button>
+      <button class="btn" onclick="updateCalculation('2')">2</button>
+      <button class="btn" onclick="updateCalculation('3')">3</button>
+      <button class="btn operator" onclick="updateCalculation('-')">−</button>
+
+      <button class="btn clear" onclick="clearCalculation()">C</button>
+      <button class="btn" onclick="updateCalculation('0')">0</button>
+      <button class="btn" onclick="updateCalculation('.')">.</button>
+      <button class="btn operator" onclick="updateCalculation('+')">+</button>
+
+      <button class="btn" onclick="deleteLast()">Del</button>
+      <button class="btn" onclick="updateCalculation('(')">(</button>
+      <button class="btn" onclick="updateCalculation(')')">)</button>
+      <button class="btn equals" onclick="evaluateCalculation()">=</button>
+    </div>
+    <div class="footer">
+      <span>Keys: 0-9 . + − × ÷</span>
+      <span><span class="kbd">C</span> <span class="kbd">Backspace</span></span>
+    </div>
+  </div>
+
+  <script>
+    let calculation = localStorage.getItem('calculation') || '';
+    const screen = document.querySelector('.js-calculation');
+    displayCalculation();
+    function updateCalculation(value){
+      calculation += value;
+      localStorage.setItem('calculation', calculation);
+      displayCalculation();
+    }
+    function deleteLast(){
+      if(!calculation) return;
+      calculation = calculation.slice(0, -1);
+      localStorage.setItem('calculation', calculation);
+      displayCalculation();
+    }
+    function clearCalculation(){
+      calculation = '';
+      localStorage.setItem('calculation', calculation);
+      displayCalculation();
+    }
+    function evaluateCalculation(){
+      if(!calculation) return;
+      try{
+        const result = eval(calculation);
+        calculation = String(result);
+        localStorage.setItem('calculation', calculation);
+        displayCalculation();
+      }catch(e){
+        screen.classList.add('error');
+        setTimeout(()=>screen.classList.remove('error'), 300);
+      }
+    }
+    function displayCalculation(){
+      screen.textContent = calculation || '0';
+      screen.classList.remove('pulse');
+      void screen.offsetWidth;
+      screen.classList.add('pulse');
+    }
+    document.addEventListener('keydown', (e)=>{
+      const k = e.key;
+      if(/[0-9]/.test(k)) updateCalculation(k);
+      else if(k === '.') updateCalculation('.');
+      else if(k === '+') updateCalculation('+');
+      else if(k === '-') updateCalculation('-');
+      else if(k === '*') updateCalculation('*');
+      else if(k === '/') updateCalculation('/');
+      else if(k === '(') updateCalculation('(');
+      else if(k === ')') updateCalculation(')');
+      else if(k === 'Enter') evaluateCalculation();
+      else if(k === 'Backspace') deleteLast();
+      else if(k.toLowerCase() === 'c') clearCalculation();
+    });
+  </script>
+</body>
+</html>
